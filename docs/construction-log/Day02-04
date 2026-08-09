@@ -1,0 +1,118 @@
+# Construction Log Day 2 Through 4 - Active Directory Identity and RBAC
+
+## Objective
+
+The objective of this stage was to construct the identity and access-control
+foundation for the Zero Trust environment. Active Directory was configured to
+provide centralized authentication, role-based access control, separation of
+privileged accounts, and restricted access to departmental resources.
+
+## Active Directory Structure
+
+The hts.test domain was organized under an HTS organizational unit.
+
+HTS
+ Computers
+ Groups
+ Privileged Accounts
+ Servers
+ Users
+    Finance
+    Human Resources
+    IT
+    Operations
+
+## Security Groups
+
+The following Global Security groups were created:
+
+GG-Finance
+GG-HR
+GG-IT
+GG-Operations
+GG-ServerAdmins
+GG-LogReaders
+
+Departmental users are assigned permissions through security-group membership
+rather than permissions being assigned directly to individual users.
+
+## Test User Accounts
+
+The following standard domain accounts were created:
+
+fin.user1
+hr.user1
+it.user1
+ops.user1
+
+Each user was placed into the corresponding departmental security group.
+
+## Privileged Account Separation
+
+A separate privileged identity was created:
+
+it.user1-admin
+
+The account was placed in GG-ServerAdmins.
+
+The standard it.user1 account remains separate from the privileged account.
+This supports the principle of least privilege by preventing the normal IT
+identity from automatically receiving administrative permissions.
+
+## Windows 11 Workstation
+
+The Windows 11 Pro workstation HTS-WKS01 was configured to use HTS-DC01 as its DNS server.
+
+DNS testing successfully resolved:
+
+hts.test. TS-DC01.hts.test, and Active Directory LDAP SRV records
+
+HTS-WKS01 was then successfully joined to the hts.test domain.
+
+A standard domain user successfully authenticated to the workstation through
+HTS-DC01. Group membership was verified using whoami /groups.
+
+An attempt to launch an elevated command prompt from a standard Finance account
+required separate administrator credentials, confirming that the standard user
+did not possess local administrative privileges.
+
+## Departmental Resource Authorization
+
+Departmental resources were created on HTS-DC01:
+
+C:\HTS-Shares\Finance
+C:\HTS-Shares\HR
+C:\HTS-Shares\IT
+C:\HTS-Shares\Operations
+
+Each resource was shared and restricted to its corresponding Active Directory
+security group.
+
+Authorized departmental groups receive Modify access but not Full Control.
+Broad HTS\Users access was removed from the departmental resources.
+
+Example:
+
+GG-Finance accessing Finance Share is Allowed
+GG-HR accessing Finance Share is Denied
+
+## Validation
+
+Testing confirmed:
+
+- Domain users can authenticate through Active Directory.
+- Departmental group memberships are applied correctly.
+- Standard users cannot automatically elevate to administrator privileges.
+- Authorized users can create, modify, and delete files in their departmental
+  resource.
+- Users outside the authorized department are denied access.
+- Share and NTFS permissions enforce departmental separation.
+
+## Current Status
+
+The Active Directory identity and departmental RBAC portion of the construction
+phase is operational.
+
+Remaining construction includes privileged-access enforcement, network
+segmentation, Ubuntu access controls, auditing/logging, additional security
+controls, and final requirement validation.
