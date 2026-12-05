@@ -1,0 +1,1 @@
+foreach ($group in @("GG-HR","GG-Finance","GG-IT","GG-Operations","GG-ServerAdmins","GG-LogReaders")) { Write-Host "`nMembers of $group"; Get-ADGroupMember -Identity $group | Select-Object Name, SamAccountName | Format-Table -AutoSize }
